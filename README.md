@@ -30,10 +30,39 @@ La aplicación cuenta con una **Vista Pública** para que los empleados consulte
 
 ## 📂 Estructura del repositorio
 
-```text
-DevOps-lab/
-├── backend/       Spring Boot (API REST, Seguridad, Lógica de Negocio)
-├── frontend/      React + TypeScript (Dashboard, Panel Admin)
-├── docs/          Arquitectura, Cheatsheet de defensa, Decisiones técnicas
-├── compose.yaml   Infraestructura local (PostgreSQL)
-└── .github/       Workflows de CI/CD
+- **backend/**: Spring Boot (API REST, Seguridad, Lógica de Negocio)
+- **frontend/**: React + TypeScript (Dashboard, Panel Admin)
+- **docs/**: Arquitectura, Cheatsheet de defensa, Decisiones técnicas
+- **compose.yaml**: Infraestructura local (PostgreSQL)
+- **.github/**: Workflows de CI/CD
+
+## 🗺️ Roadmap del Proyecto (El "Hacia dónde vamos")
+
+Este proyecto no es solo una app, es un ecosistema en evolución. El roadmap está diseñado para cubrir las áreas clave de un perfil DevOps/Cloud:
+
+### ✅ Fase 1: Cimientos y Backend (Completado)
+- [x] Estructura del monorepo y CI/CD con GitHub Actions.
+- [x] Backend Spring Boot + PostgreSQL + Flyway.
+- [x] Lógica de carga de CSVs con **Upsert** (actualización sin duplicados).
+- [x] Tests de integración automatizados con H2.
+
+### ✅ Fase 2: Seguridad y Frontend (Completado)
+- [x] Interfaz React (Vista Pública vs Panel Admin).
+- [x] Encriptación de contraseñas con **BCrypt**.
+- [x] Login simulado conectado al backend.
+
+### 🚧 Fase 3: Seguridad Avanzada (En progreso)
+- [ ] Implementación de **JWT** (JSON Web Tokens) para autenticación real y protección de endpoints.
+- [ ] Refactorización de tests para incluir tokens reales.
+
+### 📦 Fase 4: Contenerización Total (Próximamente)
+- [ ] Creación de `Dockerfile` para Backend y Frontend.
+- [ ] Orquestación completa con Podman Compose (todo en uno).
+- [ ] Tests E2E (End-to-End) contra PostgreSQL real en contenedor.
+
+### ☁️ Fase 5: Cloud y Emulación (Futuro)
+- [ ] Integración con **Floci** (Emulador de AWS).
+- [ ] Almacenamiento de informes en **S3** emulado.
+- [ ] Definición de infraestructura como código con **Terraform**.
+
+
