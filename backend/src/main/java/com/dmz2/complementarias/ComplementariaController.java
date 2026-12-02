@@ -3,6 +3,7 @@ package com.dmz2.complementarias;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -10,9 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class ComplementariaController {
 
     private final ComplementariaService service;
+    private final ComplementariaRepository repository;
 
-    public ComplementariaController(ComplementariaService service) {
+    public ComplementariaController(ComplementariaService service, ComplementariaRepository repository) {
         this.service = service;
+        this.repository = repository;
     }
 
     @PostMapping("/upload")
@@ -21,8 +24,12 @@ public class ComplementariaController {
             service.procesarCsv(file);
             return ResponseEntity.ok("Archivo CSV de Complementarias procesado correctamente");
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("Error al procesar el CSV: " + e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    @GetMapping
+    public List<Complementaria> listarComplementarias() {
+        return repository.findAll();
     }
 }

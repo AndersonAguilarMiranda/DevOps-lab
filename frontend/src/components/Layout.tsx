@@ -7,7 +7,6 @@ import {
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
-  const isAdmin = true;
 
   const toggleTheme = () => {
     const newMode = !darkMode;
@@ -66,9 +65,9 @@ export default function Layout() {
                   background: 'linear-gradient(135deg, var(--bs-primary) 0%, #8b5cf6 100%)'
                 }}
               >
-                A
+                E
               </div>
-              <span className="d-none d-lg-block fw-semibold text-body mt-1">Admin</span>
+              <span className="d-none d-lg-block fw-semibold text-body mt-1">Empleado</span>
             </div>
           </div>
         </div>
@@ -101,26 +100,25 @@ export default function Layout() {
                 </Link>
               </li>
 
-              {isAdmin && (
-                <li className="nav-item mt-3 border-top pt-3">
-                  <Link to="/admin" className="nav-link text-primary fw-bold rounded hover-bg d-flex align-items-center gap-2" onClick={() => setSidebarOpen(false)}>
-                    <Settings size={18} /> Zona Admin
-                  </Link>
-                </li>
-              )}
+              {/* BOTÓN DE ADMINISTRACIÓN (APUNTA A /admin) */}
+              <li className="nav-item mt-3 border-top pt-3">
+                <Link to="/admin" className="nav-link text-primary fw-bold rounded hover-bg d-flex align-items-center gap-2" onClick={() => setSidebarOpen(false)}>
+                  <Settings size={18} /> Zona Admin
+                </Link>
+              </li>
 
               <li className="nav-item mt-4">
-                <Link to="/login" className="nav-link text-danger fw-semibold rounded hover-bg d-flex align-items-center gap-2" onClick={() => setSidebarOpen(false)}>
-                  <LogOut size={18} /> Cerrar Sesión
+                <Link to="/" className="nav-link text-danger fw-semibold rounded hover-bg d-flex align-items-center gap-2" onClick={() => setSidebarOpen(false)}>
+                  <LogOut size={18} /> Salir
                 </Link>
               </li>
             </ul>
           </aside>
         )}
 
-        {/* CONTENIDO PRINCIPAL */}
+        {/* CONTENIDO PRINCIPAL (Sin pasar isAdmin) */}
         <main className="container-fluid py-4 px-3 px-md-4 flex-grow-1">
-          <Outlet context={{ isAdmin }} />
+          <Outlet />
         </main>
       </div>
 

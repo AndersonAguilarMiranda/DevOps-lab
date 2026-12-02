@@ -72,4 +72,34 @@ export const subirCsvFestivos = async (file: File) => {
   return response.text();
 };
 
+export const getFlexis = async () => {
+  const response = await fetch('http://localhost:8080/api/flexis');
+  if (!response.ok) throw new Error('Error al cargar flexis');
+  return response.json();
+};
 
+export const getComplementarias = async () => {
+  const response = await fetch('http://localhost:8080/api/complementarias');
+  if (!response.ok) throw new Error('Error al cargar complementarias');
+  return response.json();
+};
+
+export const getFestivos = async () => {
+  const response = await fetch('http://localhost:8080/api/festivos');
+  if (!response.ok) throw new Error('Error al cargar festivos');
+  return response.json();
+};
+
+export const login = async (email: string, password: string) => {
+  const response = await fetch('http://localhost:8080/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Credenciales incorrectas');
+  }
+
+  return response.json(); // Devuelve { message, role }
+};

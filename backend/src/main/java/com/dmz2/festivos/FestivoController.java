@@ -4,15 +4,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/festivos")
 public class FestivoController {
 
     private final FestivoService service;
+    private final FestivoRepository repository;
 
-    public FestivoController(FestivoService service) {
+    public FestivoController(FestivoService service, FestivoRepository repository) {
         this.service = service;
+        this.repository = repository;
     }
 
     @PostMapping("/upload")
@@ -25,4 +29,10 @@ public class FestivoController {
             return ResponseEntity.badRequest().body("Error al procesar el CSV: " + e.getMessage());
         }
     }
+
+    @GetMapping
+    public List<Festivo> listarFestivos() {
+        return repository.findAll();
+    }
 }
+

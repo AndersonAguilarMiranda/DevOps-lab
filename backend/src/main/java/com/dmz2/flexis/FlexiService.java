@@ -2,6 +2,7 @@ package com.dmz2.flexis;
 
 import com.dmz2.historial.HistorialCarga;
 import com.dmz2.historial.HistorialCargaRepository;
+import com.dmz2.trabajadores.TrabajadorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,11 +17,12 @@ public class FlexiService {
 
     private final FlexiRepository flexiRepository;
     private final HistorialCargaRepository historialRepository;
+    private final TrabajadorRepository trabajadorRepository;
 
-    // EL CONSTRUCTOR DEBE TENER LOS DOS REPOSITORIOS Y ASIGNARLOS
-    public FlexiService(FlexiRepository flexiRepository, HistorialCargaRepository historialRepository) {
+    public FlexiService(FlexiRepository flexiRepository, HistorialCargaRepository historialRepository, TrabajadorRepository trabajadorRepository) {
         this.flexiRepository = flexiRepository;
         this.historialRepository = historialRepository;
+        this.trabajadorRepository = trabajadorRepository;
     }
 
     public void procesarCsv(MultipartFile file) throws Exception {
@@ -29,11 +31,7 @@ public class FlexiService {
             boolean isFirstLine = true;
 
             while ((line = br.readLine()) != null) {
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
+                if (isFirstLine) { isFirstLine = false; continue; }
                 String[] data = line.split(",");
 
                 if (data.length >= 7) {
@@ -41,29 +39,28 @@ public class FlexiService {
                     Integer mes = Integer.parseInt(data[1].trim());
                     Integer anio = Integer.parseInt(data[2].trim());
 
-                    Optional<Flexi> flexiExistente = flexiRepository.findByTrabajadorIdAndMesAndAnio(trabajadorId, mes, anio);
-
-                    Flexi flexi;
-                    if (flexiExistente.isPresent()) {
-                        flexi = flexiExistente.get();
-                    } else {
-                        flexi = new Flexi();
-                        flexi.setTrabajadorId(trabajadorId);
-                        flexi.setMes(mes);
-                        flexi.setAnio(anio);
+                    // CONTROL ESTRICTO
+                    if (!trabajadorRepository.existsById(trabajadorId)) {
+                        throw new Exception("El trabajador con ID " + trabajadorId + " no existe. Regístralo primero.");
                     }
+
+                    Optional<Flexi> flexiExistente = flexiRepository.findByTrabajadorIdAndMesAndAnio(trabajadorId, mes, anio);
+                    Flexi flexi = flexiExistente.orElseGet(() -> {
+                        Flexi nuevo = new Flexi();
+                        nuevo.setTrabajadorId(trabajadorId);
+                        nuevo.setMes(mes);
+                        nuevo.setAnio(anio);
+                        return nuevo;
+                    });
 
                     flexi.setPositivas(new BigDecimal(data[3].trim()));
                     flexi.setNegativas(new BigDecimal(data[4].trim()));
                     flexi.setParcialesPositivas(new BigDecimal(data[5].trim()));
                     flexi.setParcialesNegativas(new BigDecimal(data[6].trim()));
-
                     flexiRepository.save(flexi);
                 }
             }
         }
-
-        // Guardar en el historial de cargas
         HistorialCarga historial = new HistorialCarga();
         historial.setTipo("FLEXIS");
         historial.setFechaCarga(LocalDateTime.now());

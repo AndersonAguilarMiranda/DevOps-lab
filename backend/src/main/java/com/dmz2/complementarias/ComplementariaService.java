@@ -2,6 +2,7 @@ package com.dmz2.complementarias;
 
 import com.dmz2.historial.HistorialCarga;
 import com.dmz2.historial.HistorialCargaRepository;
+import com.dmz2.trabajadores.TrabajadorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,10 +16,12 @@ public class ComplementariaService {
 
     private final ComplementariaRepository repository;
     private final HistorialCargaRepository historialRepository;
+    private final TrabajadorRepository trabajadorRepository;
 
-    public ComplementariaService(ComplementariaRepository repository, HistorialCargaRepository historialRepository) {
+    public ComplementariaService(ComplementariaRepository repository, HistorialCargaRepository historialRepository, TrabajadorRepository trabajadorRepository) {
         this.repository = repository;
         this.historialRepository = historialRepository;
+        this.trabajadorRepository = trabajadorRepository;
     }
 
     public void procesarCsv(MultipartFile file) throws Exception {
@@ -27,11 +30,7 @@ public class ComplementariaService {
             boolean isFirstLine = true;
 
             while ((line = br.readLine()) != null) {
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
+                if (isFirstLine) { isFirstLine = false; continue; }
                 String[] data = line.split(",");
 
                 if (data.length >= 4) {
@@ -40,25 +39,25 @@ public class ComplementariaService {
                     Integer semana = Integer.parseInt(data[2].trim());
                     Integer diasTrabajados = Integer.parseInt(data[3].trim());
 
-                    Optional<Complementaria> existente = repository.findByTrabajadorIdAndAnioAndSemana(trabajadorId, anio, semana);
-
-                    Complementaria comp;
-                    if (existente.isPresent()) {
-                        comp = existente.get();
-                    } else {
-                        comp = new Complementaria();
-                        comp.setTrabajadorId(trabajadorId);
-                        comp.setAnio(anio);
-                        comp.setSemana(semana);
+                    // CONTROL ESTRICTO
+                    if (!trabajadorRepository.existsById(trabajadorId)) {
+                        throw new Exception("El trabajador con ID " + trabajadorId + " no existe. Regístralo primero.");
                     }
+
+                    Optional<Complementaria> existente = repository.findByTrabajadorIdAndAnioAndSemana(trabajadorId, anio, semana);
+                    Complementaria comp = existente.orElseGet(() -> {
+                        Complementaria nueva = new Complementaria();
+                        nueva.setTrabajadorId(trabajadorId);
+                        nueva.setAnio(anio);
+                        nueva.setSemana(semana);
+                        return nueva;
+                    });
 
                     comp.setDiasTrabajados(diasTrabajados);
                     repository.save(comp);
                 }
             }
         }
-
-        // Guardar en el historial de cargas
         HistorialCarga historial = new HistorialCarga();
         historial.setTipo("COMPLEMENTARIAS");
         historial.setFechaCarga(LocalDateTime.now());
