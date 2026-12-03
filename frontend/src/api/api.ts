@@ -1,5 +1,19 @@
 const API_URL = 'http://localhost:8080/api/trabajadores';
 
+// --- GESTIÓN DEL TOKEN ---
+export const guardarToken = (token: string) => {
+  localStorage.setItem('token', token);
+};
+
+export const obtenerToken = () => {
+  return localStorage.getItem('token');
+};
+
+export const cerrarSesion = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+};
+
 export interface Trabajador {
   id: number;
 }
@@ -26,30 +40,38 @@ export const getUltimaCarga = async (tipo: string) => {
   return response.json();
 };
 
+// --- SUBIDA DE CSVs (AHORA CON TOKEN) ---
 export const subirCsvFlexis = async (file: File) => {
   const formData = new FormData();
-  formData.append('file', file); // El nombre 'file' debe coincidir con el @RequestParam del backend
+  formData.append('file', file);
+  const token = obtenerToken();
 
   const response = await fetch('http://localhost:8080/api/flexis/upload', {
     method: 'POST',
     body: formData,
-    // OJO: No ponemos Content-Type. El navegador lo hace automáticamente al usar FormData
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
   });
 
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(errorText || 'Error al subir el archivo');
   }
-
-  return response.text(); // Devuelve el mensaje de éxito del backend
+  return response.text();
 };
 
 export const subirCsvComplementarias = async (file: File) => {
   const formData = new FormData();
   formData.append('file', file);
+  const token = obtenerToken();
+
   const response = await fetch('http://localhost:8080/api/complementarias/upload', {
     method: 'POST',
     body: formData,
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
   });
   if (!response.ok) {
     const errorText = await response.text();
@@ -61,9 +83,14 @@ export const subirCsvComplementarias = async (file: File) => {
 export const subirCsvFestivos = async (file: File) => {
   const formData = new FormData();
   formData.append('file', file);
+  const token = obtenerToken();
+
   const response = await fetch('http://localhost:8080/api/festivos/upload', {
     method: 'POST',
     body: formData,
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
   });
   if (!response.ok) {
     const errorText = await response.text();
@@ -72,24 +99,35 @@ export const subirCsvFestivos = async (file: File) => {
   return response.text();
 };
 
+// --- LECTURA DE DATOS (AHORA CON TOKEN) ---
 export const getFlexis = async () => {
-  const response = await fetch('http://localhost:8080/api/flexis');
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/flexis', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
   if (!response.ok) throw new Error('Error al cargar flexis');
   return response.json();
 };
 
 export const getComplementarias = async () => {
-  const response = await fetch('http://localhost:8080/api/complementarias');
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/complementarias', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
   if (!response.ok) throw new Error('Error al cargar complementarias');
   return response.json();
 };
 
 export const getFestivos = async () => {
-  const response = await fetch('http://localhost:8080/api/festivos');
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/festivos', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
   if (!response.ok) throw new Error('Error al cargar festivos');
   return response.json();
 };
 
+// --- LOGIN (AHORA GUARDA EL TOKEN) ---
 export const login = async (email: string, password: string) => {
   const response = await fetch('http://localhost:8080/api/auth/login', {
     method: 'POST',
@@ -101,5 +139,8 @@ export const login = async (email: string, password: string) => {
     throw new Error('Credenciales incorrectas');
   }
 
-  return response.json(); // Devuelve { message, role }
+  const data = await response.json();
+  guardarToken(data.token);
+  localStorage.setItem('role', data.role);
+  return data;
 };

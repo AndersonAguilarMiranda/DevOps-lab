@@ -13,10 +13,12 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
@@ -26,9 +28,14 @@ public class AuthController {
 
         Optional<User> user = userRepository.findByEmail(email);
 
-        // Comprobamos si el usuario existe y la contraseña coincide
         if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
-            return ResponseEntity.ok(Map.of("message", "Login correcto", "role", user.get().getRole()));
+            // Generamos el token real
+            String token = jwtService.generarToken(email, user.get().getRole());
+            return ResponseEntity.ok(Map.of(
+                "token", token,
+                "role", user.get().getRole(),
+                "message", "Login correcto"
+            ));
         }
 
         return ResponseEntity.status(401).body(Map.of("error", "Credenciales incorrectas"));
