@@ -1,65 +1,106 @@
-/* Importamos una fuente moderna (Inter) */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Sobrescribimos los colores de Bootstrap para el modo CLARO */
-  --bs-body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --bs-body-font-family: 'Outfit', sans-serif;
 
-  /* Un azul más profundo y elegante que el de Bootstrap por defecto */
-  --bs-primary: #4f46e5;
-  --bs-primary-rgb: 79, 70, 229;
+  /* Paleta de colores basada en tu diseño */
+  --dmz-dark-blue: #0a1930;
+  --dmz-blue: #1e40af;
+  --dmz-light-blue: #eff6ff;
 
-  /* Fondo general gris muy suave (Slate 50) */
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+
   --bs-body-bg: #f8fafc;
-  --bs-body-color: #0f172a;
-
-  /* Tarjetas con un borde más sutil */
+  --bs-body-color: #1e293b;
   --bs-border-color: #e2e8f0;
 }
 
-/* Ajustes para el MODO OSCURO */
 [data-bs-theme="dark"] {
-  --bs-primary: #6366f1; /* Un azul un poco más brillante para fondo oscuro */
-  --bs-primary-rgb: 99, 102, 241;
-
-  --bs-body-bg: #0f172a; /* Fondo azul muy oscuro */
+  --dmz-dark-blue: #020617;
+  --dmz-light-blue: #1e293b;
+  --bs-body-bg: #0f172a;
   --bs-body-color: #f8fafc;
-
   --bs-border-color: #334155;
 }
 
-/* Hacemos que las tarjetas tengan un borde sutil en lugar de una sombra pesada */
+body {
+  font-family: var(--bs-body-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tarjetas más suaves */
 .card {
+  border-radius: 1rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 0.75rem; /* Bordes un poco más redondeados */
-  background-color: var(--bs-body-bg);
-  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Efecto hover en las tarjetas clicables */
-.card-hover:hover {
-  transform: translateY(-4px);
+.card:hover {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  border-color: var(--bs-primary);
 }
 
-/* Estilos para el menú hamburguesa */
-.hover-bg:hover {
-  background-color: rgba(var(--bs-primary-rgb), 0.1);
-  color: var(--bs-primary) !important;
+/* Estilo para la cabecera */
+.dmz-navbar {
+  background: linear-gradient(90deg, var(--dmz-dark-blue) 0%, var(--dmz-blue) 100%);
+  color: white;
 }
 
-/* Ajuste para el buscador */
-.form-control {
-  background-color: var(--bs-body-bg) !important;
-  border: 1px solid var(--bs-border-color);
-}
-.form-control:focus {
-  border-color: var(--bs-primary);
-  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+.dmz-navbar a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s;
 }
 
-/* Footer y Navbar con un tono ligeramente distinto */
-header, footer {
-  background-color: var(--bs-body-bg) !important;
+.dmz-navbar a:hover, .dmz-navbar a.active {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.1);
 }
+
+/* Estilo para el header del dashboard (con el astronauta) */
+.hero-section {
+  background: linear-gradient(135deg, var(--dmz-light-blue) 0%, white 100%);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+[data-bs-theme="dark"] .hero-section {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.hero-title {
+  font-weight: 700;
+  color: var(--bs-body-color);
+  font-size: 2.5rem;
+}
+
+/* Tablas más limpias */
+.table {
+  --bs-table-bg: transparent;
+}
+.table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  border-bottom: 2px solid var(--bs-border-color);
+}
+
+.hover-bg-white:hover {
+  background-color: rgba(255, 255, 255, 0.4) !important;
+  transform: scale(1.05);
+}
+
+.transition-all {
+  transition: all 0.2s ease;
+}
+
+
