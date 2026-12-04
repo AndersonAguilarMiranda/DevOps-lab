@@ -31,7 +31,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt;
         final String userEmail;
 
-        // Si no hay cabecera Authorization o no empieza por "Bearer ", pasamos de largo
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -41,20 +40,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             userEmail = jwtService.extraerEmail(jwt);
 
-            // Si hay email y no está autenticado ya en el contexto
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                // Si el token es válido, lo autenticamos
                 if (jwtService.validarToken(jwt, userEmail)) {
-                    // Extraemos el rol del token (simplificado)
-                    var authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userEmail, null, authorities);
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                    // CORREGIDO: Extraemos el rol real del token en lugar de forzar ROLE_ADMIN
+                    String role = jwtService.extraerRol(jwt);
+
+                    if (role != null) {
+                        var authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role));
+                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                                userEmail, null, authorities);
+                        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                    }
                 }
             }
         } catch (Exception e) {
-            // Si el token es inválido, no autenticamos
+            // Token inválido o expirado, no autenticamos
         }
 
         filterChain.doFilter(request, response);
