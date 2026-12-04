@@ -34,5 +34,10 @@ public class FestivoController {
     public List<Festivo> listarFestivos() {
         return repository.findAll();
     }
+
+    @GetMapping("/top")
+    public List<Festivo> obtenerTopFestivos() {
+        return repository.findTop3ByOrderByDiasFestivosDesc();
+    }
 }
 

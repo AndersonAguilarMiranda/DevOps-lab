@@ -144,3 +144,48 @@ export const login = async (email: string, password: string) => {
   localStorage.setItem('role', data.role);
   return data;
 };
+
+export const getTopFlexis = async () => {
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/flexis/top', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error('Error al cargar Top Flexis');
+  return response.json();
+};
+
+export const getTopComplementarias = async () => {
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/complementarias/top', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error('Error al cargar Top Complementarias');
+  return response.json();
+};
+
+export const getTopFestivos = async () => {
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/festivos/top', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error('Error al cargar Top Festivos');
+  return response.json();
+};
+
+export const crearTrabajadoresEnMasa = async (ids: number[]) => {
+  const token = obtenerToken();
+  const response = await fetch('http://localhost:8080/api/trabajadores/bulk', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify(ids),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || 'Error al crear trabajadores');
+  }
+  return response.text();
+};

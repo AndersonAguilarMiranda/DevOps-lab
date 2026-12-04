@@ -23,9 +23,17 @@ public class TrabajadorController {
     }
 
     // Endpoint para crear un trabajador (simula la subida del CSV)
-    @PostMapping
-    public ResponseEntity<Trabajador> crear(@RequestBody Trabajador trabajador) {
-        Trabajador nuevo = repository.save(trabajador);
-        return ResponseEntity.ok(nuevo);
+    @PostMapping("/bulk")
+    public ResponseEntity<String> crearVarios(@RequestBody List<Long> ids) {
+        int nuevos = 0;
+        for (Long id : ids) {
+            if (!repository.existsById(id)) {
+                Trabajador t = new Trabajador();
+                t.setId(id);
+                repository.save(t);
+                nuevos++;
+            }
+        }
+        return ResponseEntity.ok("Se han añadido " + nuevos + " trabajadores nuevos.");
     }
 }

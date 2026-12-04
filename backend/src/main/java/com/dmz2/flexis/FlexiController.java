@@ -32,4 +32,8 @@ public class FlexiController {
     public List<Flexi> listarFlexis() {
         return repository.findAll();
     }
+    @GetMapping("/top")
+    public List<Flexi> obtenerTopFlexis() {
+        return repository.findTop3ByOrderByPositivasDesc();
+    }
 }

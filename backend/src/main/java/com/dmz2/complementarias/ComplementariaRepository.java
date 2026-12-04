@@ -7,4 +7,5 @@ import java.util.Optional;
 @Repository
 public interface ComplementariaRepository extends JpaRepository<Complementaria, Long> {
     Optional<Complementaria> findByTrabajadorIdAndAnioAndSemana(Long trabajadorId, Integer anio, Integer semana);
+    List<Complementaria> findTop3ByOrderByDiasTrabajadosDesc();
 }

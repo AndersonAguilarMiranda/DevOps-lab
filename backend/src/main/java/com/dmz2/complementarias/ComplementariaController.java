@@ -32,4 +32,9 @@ public class ComplementariaController {
     public List<Complementaria> listarComplementarias() {
         return repository.findAll();
     }
+
+    @GetMapping("/top")
+    public List<Complementaria> obtenerTopComplementarias() {
+        return repository.findTop3ByOrderByDiasTrabajadosDesc();
+    }
 }
