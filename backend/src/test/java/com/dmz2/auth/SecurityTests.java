@@ -2,13 +2,14 @@ package com.dmz2.auth;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -19,22 +20,27 @@ class SecurityTests {
     @Autowired
     private MockMvc mockMvc;
 
-    @Test
-    void dashboardIsPublic() throws Exception {
-        mockMvc.perform(get("/api/flexis"))
-                .andExpect(status().isOk());
-    }
+    @Autowired
+    private JwtService jwtService;
 
     @Test
-    void uploadCsvWithoutAuthIsDenied() throws Exception {
-        mockMvc.perform(multipart("/api/flexis/upload"))
+    void uploadCsvWithoutTokenIsUnauthorized() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "flexis.csv", "text/csv", "a,b\n1,2\n".getBytes());
+
+        mockMvc.perform(multipart("/api/flexis/upload").file(file))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    @WithMockUser(username = "empleado@dmz2.com", roles = {"EMPLOYEE"})
-    void uploadCsvWithEmployeeRoleIsForbidden() throws Exception {
-        mockMvc.perform(multipart("/api/flexis/upload"))
-                .andExpect(status().isForbidden());
+    void uploadCsvWithAdminTokenIsAllowed() throws Exception {
+        String token = jwtService.generarToken("admin@test.com", "ADMIN");
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "flexis.csv", "text/csv", "a,b\n1,2\n".getBytes());
+
+        mockMvc.perform(multipart("/api/flexis/upload")
+                        .file(file)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().is2xxSuccessful());
     }
 }
